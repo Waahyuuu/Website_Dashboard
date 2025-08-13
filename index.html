@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard - Admin SibakuGO</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+      .card-hover:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+      }
+      .sidebar {
+        transition: all 0.3s ease;
+        z-index: 50;
+      }
+      .mobile-sidebar {
+        z-index: 60;
+      }
+      .dropdown:hover .dropdown-menu {
+        display: block;
+      }
+      .close-sidebar {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        z-index: 70;
+      }
+
+      /* Animations */
+      @keyframes spin-slow {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+      @keyframes wiggle {
+        0%, 100% { transform: rotate(-3deg); }
+        50% { transform: rotate(3deg); }
+      }
+      @keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-5px); }
+      }
+      
+      /* Responsive table */
+      @media (max-width: 768px) {
+        .responsive-table thead {
+          display: none;
+        }
+        .responsive-table tr {
+          display: block;
+          margin-bottom: 1rem;
+          border: 1px solid #e2e8f0;
+          border-radius: 0.375rem;
+        }
+        .responsive-table td {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 0.75rem;
+          border-bottom: 1px solid #e2e8f0;
+        }
+        .responsive-table td:before {
+          content: attr(data-label);
+          font-weight: 600;
+          margin-right: 1rem;
+          color: #4a5568;
+        }
+        .responsive-table td:last-child {
+          border-bottom: none;
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-gray-100 font-sans flex flex-col min-h-screen">
+    <!-- Login Modal -->
+    <div id="loginModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center hidden z-70">
+      <div class="bg-white rounded-lg shadow-xl p-4 md:p-6 w-full max-w-md mx-4">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-xl md:text-2xl font-bold text-gray-800">Login Admin</h3>
+          <button onclick="closeLoginModal()" class="text-gray-500 hover:text-gray-700">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <form id="loginForm" class="space-y-4">
+          <div>
+            <label for="username" class="block text-sm font-medium text-gray-700">Username</label>
+            <input
+              type="text"
+              id="username"
+              name="username"
+              required
+              class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+            />
+          </div>
+          <div>
+            <label for="password" class="block text-sm font-medium text-gray-700">Password</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              required
+              class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+            />
+          </div>
+          <div>
+            <button
+              type="submit"
+              class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            >
+              Login
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="flex flex-1">
+      <!-- Sidebar -->
+      <div class="sidebar bg-blue-800 text-white w-64 space-y-6 py-7 px-2 absolute inset-y-0 left-0 transform -translate-x-full md:relative md:translate-x-0 transition duration-200 ease-in-out mobile-sidebar" id="sidebar">
+        <button id="closeSidebar" class="close-sidebar md:hidden text-gray-300 hover:text-white">
+          <i class="fas fa-times text-xl"></i>
+        </button>
+
+        <div class="text-white flex items-center space-x-2 px-4">
+          <img src="ChatGPT Image Aug 12, 2025, 11_02_00 AM.png" alt="SibakuGO" class="h-10 md:h-14 w-auto rounded-full" />
+          <span class="text-lg md:text-xl font-bold">Admin SibakuGO</span>
+        </div>
+        <nav>
+          <a href="index.html" class="block py-2.5 px-4 rounded transition duration-200 bg-blue-700 group">
+            <i class="fas fa-tachometer-alt mr-2 group-hover:animate-[spin_3s_linear_infinite]"></i>Dashboard
+          </a>
+          <a href="kblgo.html" class="block py-2.5 px-4 rounded transition duration-200 hover:bg-blue-700 group">
+            <i class="fas fa-chart-pie mr-2 group-hover:animate-[wiggle_1s_ease-in-out_infinite]"></i>Data KBLGO
+          </a>
+          <a href="faq.html" class="block py-2.5 px-4 rounded transition duration-200 hover:bg-blue-700 group">
+            <i class="fas fa-comments mr-2 group-hover:animate-bounce"></i>Data FAQ
+          </a>
+          <a href="pengaturan.html" class="block py-2.5 px-4 rounded transition duration-200 hover:bg-blue-700 group">
+            <i class="fas fa-cog mr-2 group-hover:animate-spin"></i>Pengaturan
+          </a>
+        </nav>
+      </div>
+
+      <!-- Main Content -->
+      <div class="flex-1 flex flex-col">
+        <!-- Header -->
+        <header class="bg-white shadow-sm">
+          <div class="flex justify-between items-center py-3 md:py-4 px-4 md:px-6">
+            <div class="flex items-center">
+              <button id="toggleSidebar" class="md:hidden text-gray-500 focus:outline-none">
+                <i class="fas fa-bars text-xl"></i>
+              </button>
+              <h1 class="text-lg md:text-xl font-semibold text-gray-800 ml-3 md:ml-4">Dashboard</h1>
+            </div>
+            <div class="flex items-center space-x-3 md:space-x-4">
+              <div class="relative dropdown" id="profileDropdown">
+                <button class="flex items-center focus:outline-none" id="profileButton">
+                  <img src="https://randomuser.me/api/portraits/men/1.jpg" alt="User" class="h-7 md:h-8 w-7 md:w-8 rounded-full" />
+                  <span class="ml-1 md:ml-2 text-sm md:text-base text-gray-700" id="usernameDisplay">Guest</span>
+                  <i class="fas fa-chevron-down ml-1 text-gray-500 text-xs"></i>
+                </button>
+                <div class="dropdown-menu absolute right-0 mt-2 w-40 md:w-48 bg-white rounded-md shadow-lg py-1 z-50 hidden">
+                  <a href="#" class="block px-3 md:px-4 py-2 text-xs md:text-sm text-gray-700 hover:bg-gray-100" id="loginButton">Login</a>
+                  <a href="#" class="block px-3 md:px-4 py-2 text-xs md:text-sm text-gray-700 hover:bg-gray-100 hidden" id="logoutButton">Logout</a>
+                  <a href="pengaturan.html" class="block px-3 md:px-4 py-2 text-xs md:text-sm text-gray-700 hover:bg-gray-100 hidden" id="settingsButton">Pengaturan</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Content -->
+        <main class="flex-1 overflow-y-auto p-4 md:p-6 bg-gray-50">
+          <div class="mb-4 md:mb-6">
+            <h2 class="text-xl md:text-2xl font-semibold text-gray-800">Overview</h2>
+            <p class="text-gray-600 text-sm md:text-base">Ringkasan statistik data</p>
+          </div>
+
+          <!-- Cards Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-6 md:mb-8" id="cardsContainer">
+            <!-- Cards will be filled by JavaScript -->
+          </div>
+
+          <!-- Recent Activity -->
+          <div class="bg-white rounded-lg shadow p-4 md:p-6 mb-6">
+            <div class="flex flex-col md:flex-row md:justify-between md:items-center mb-4 gap-2">
+              <h3 class="text-lg font-semibold text-gray-800">Aktivitas Terakhir</h3>
+              <a href="#" class="text-blue-600 hover:underline text-sm md:text-base">Lihat Semua</a>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="min-w-full divide-y divide-gray-200 responsive-table">
+                <thead class="bg-gray-50">
+                  <tr>
+                    <th class="px-3 md:px-6 py-2 md:py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                    <th class="px-3 md:px-6 py-2 md:py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aktivitas</th>
+                    <th class="px-3 md:px-6 py-2 md:py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Waktu</th>
+                    <th class="px-3 md:px-6 py-2 md:py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200" id="activityTable">
+                  <!-- Data will be filled by JavaScript -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-white border-t border-gray-200 py-3 md:py-4 px-4 md:px-6">
+          <div class="flex flex-col md:flex-row justify-between items-center">
+            <div class="text-gray-600 text-xs md:text-sm mb-2 md:mb-0">
+              © 2025 SibakuGO - All Rights Reserved
+            </div>
+            <div class="flex space-x-3 md:space-x-4">
+              <a href="#" class="text-gray-500 hover:text-blue-600">
+                <i class="fab fa-facebook text-sm md:text-base"></i>
+              </a>
+              <a href="#" class="text-gray-500 hover:text-blue-400">
+                <i class="fab fa-twitter text-sm md:text-base"></i>
+              </a>
+              <a href="#" class="text-gray-500 hover:text-red-600">
+                <i class="fab fa-instagram text-sm md:text-base"></i>
+              </a>
+              <a href="#" class="text-gray-500 hover:text-blue-800">
+                <i class="fab fa-linkedin text-sm md:text-base"></i>
+              </a>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <script>
+      // State aplikasi
+      const appState = {
+        isLoggedIn: false,
+        currentUser: null,
+      };
+
+      // Data untuk dashboard
+      const dashboardData = {
+        cards: [
+          {
+            title: "Total Data KBLGO",
+            value: 245,
+            icon: "fas fa-chart-pie",
+            color: "bg-blue-500",
+            link: "#",
+          },
+          {
+            title: "Total data FAQ",
+            value: 128,
+            icon: "fas fa-comments",
+            color: "bg-green-500",
+            link: "#",
+          }
+        ],
+        activities: [
+          {
+            id: "01",
+            activity: "Data KBLGO diubah",
+            time: "10 menit lalu",
+            status: "Update",
+          },
+          {
+            id: "02",
+            activity: "Data KBLGO dihapus",
+            time: "25 menit lalu",
+            status: "Delete",
+          },
+          {
+            id: "03",
+            activity: "Data FAQ diubah",
+            time: "1 jam lalu",
+            status: "Update",
+          },
+          {
+            id: "04",
+            activity: "Data FAQ baru",
+            time: "2 jam lalu",
+            status: "Create",
+          },
+        ],
+      };
+
+      // Fungsi untuk memuat card
+      function loadCards() {
+        const container = document.getElementById("cardsContainer");
+        container.innerHTML = "";
+
+        dashboardData.cards.forEach((card) => {
+          const cardElement = `
+            <div class="card-hover ${card.color} rounded-lg shadow-md text-white p-4 md:p-6 transition duration-300">
+              <div class="flex justify-between items-start">
+                <div>
+                  <p class="text-xs md:text-sm font-medium">${card.title}</p>
+                  <h3 class="text-xl md:text-2xl font-bold mt-1">${card.value}</h3>
+                </div>
+                <i class="fas ${card.icon} text-2xl md:text-3xl opacity-50"></i>
+              </div>
+              <a href="${card.link}" class="inline-block mt-2 md:mt-4 text-xs font-medium hover:underline">
+                Lihat detail <i class="fas fa-arrow-right ml-1"></i>
+              </a>
+            </div>
+          `;
+          container.innerHTML += cardElement;
+        });
+      }
+
+      // Fungsi untuk memuat tabel aktivitas
+      function loadActivities() {
+        const tableBody = document.getElementById("activityTable");
+        tableBody.innerHTML = "";
+
+        dashboardData.activities.forEach((activity) => {
+          let statusClass = "bg-gray-100 text-gray-800";
+          if (activity.status === "Update") statusClass = "bg-blue-100 text-blue-800";
+          else if (activity.status === "Delete") statusClass = "bg-red-100 text-red-800";
+          else if (activity.status === "Create") statusClass = "bg-green-100 text-green-800";
+
+          const row = `
+            <tr>
+              <td data-label="ID" class="px-3 md:px-6 py-3 md:py-4 whitespace-nowrap text-sm font-medium text-gray-900">${activity.id}</td>
+              <td data-label="Aktivitas" class="px-3 md:px-6 py-3 md:py-4 whitespace-nowrap text-sm text-gray-500">${activity.activity}</td>
+              <td data-label="Waktu" class="px-3 md:px-6 py-3 md:py-4 whitespace-nowrap text-sm text-gray-500">${activity.time}</td>
+              <td data-label="Status" class="px-3 md:px-6 py-3 md:py-4 whitespace-nowrap">
+                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${statusClass}">
+                  ${activity.status}
+                </span>
+              </td>
+            </tr>
+          `;
+          tableBody.innerHTML += row;
+        });
+      }
+
+      // Fungsi untuk toggle sidebar di mobile
+      document.getElementById("toggleSidebar").addEventListener("click", function() {
+        const sidebar = document.getElementById("sidebar");
+        sidebar.classList.toggle("-translate-x-full");
+      });
+
+      // Fungsi untuk menutup sidebar di mobile
+      document.getElementById("closeSidebar").addEventListener("click", function() {
+        const sidebar = document.getElementById("sidebar");
+        sidebar.classList.add("-translate-x-full");
+      });
+
+      // Fungsi untuk menampilkan modal login
+      function showLoginModal() {
+        document.getElementById("loginModal").classList.remove("hidden");
+      }
+
+      // Fungsi untuk menutup modal login
+      function closeLoginModal() {
+        document.getElementById("loginModal").classList.add("hidden");
+      }
+
+      // Fungsi untuk login
+      function login(username) {
+        appState.isLoggedIn = true;
+        appState.currentUser = username;
+
+        // Update UI
+        document.getElementById("usernameDisplay").textContent = username;
+        document.getElementById("loginButton").classList.add("hidden");
+        document.getElementById("logoutButton").classList.remove("hidden");
+        document.getElementById("settingsButton").classList.remove("hidden");
+
+        closeLoginModal();
+
+        // Simpan session
+        sessionStorage.setItem("isLoggedIn", "true");
+        sessionStorage.setItem("username", username);
+      }
+
+      // Fungsi untuk logout
+      function logout() {
+        appState.isLoggedIn = false;
+        appState.currentUser = null;
+
+        // Update UI
+        document.getElementById("usernameDisplay").textContent = "Guest";
+        document.getElementById("loginButton").classList.remove("hidden");
+        document.getElementById("logoutButton").classList.add("hidden");
+        document.getElementById("settingsButton").classList.add("hidden");
+
+        // Hapus session
+        sessionStorage.removeItem("isLoggedIn");
+        sessionStorage.removeItem("username");
+      }
+
+      // Handle form login
+      document.getElementById("loginForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+        const username = document.getElementById("username").value;
+        const password = document.getElementById("password").value;
+
+        if (username && password) {
+          login(username);
+        } else {
+          alert("Username dan password harus diisi!");
+        }
+      });
+
+      // Handle tombol login di dropdown
+      document.getElementById("loginButton").addEventListener("click", function(e) {
+        e.preventDefault();
+        showLoginModal();
+      });
+
+      // Handle tombol logout di dropdown
+      document.getElementById("logoutButton").addEventListener("click", function(e) {
+        e.preventDefault();
+        logout();
+      });
+
+      // Inisialisasi saat halaman dimuat
+      document.addEventListener("DOMContentLoaded", function() {
+        // Cek session
+        const isLoggedIn = sessionStorage.getItem("isLoggedIn") === "true";
+        const username = sessionStorage.getItem("username");
+
+        if (isLoggedIn && username) {
+          login(username);
+        }
+
+        loadCards();
+        loadActivities();
+
+        // Simulasi data real-time
+        setInterval(() => {
+          dashboardData.cards.forEach(card => {
+            card.value = Math.floor(Math.random() * 300);
+          });
+          loadCards();
+        }, 5000);
+
+        // Setup responsive table labels
+        const tableRows = document.querySelectorAll(".responsive-table tr");
+        tableRows.forEach(row => {
+          const cells = row.querySelectorAll("td");
+          if (cells.length > 0) {
+            const headers = document.querySelectorAll(".responsive-table th");
+            cells.forEach((cell, index) => {
+              if (headers[index]) {
+                cell.setAttribute("data-label", headers[index].textContent);
+              }
+            });
+          }
+        });
+      });
+
+      // Close dropdown ketika klik di luar
+      document.addEventListener("click", function(event) {
+        const dropdown = document.getElementById("profileDropdown");
+        if (!dropdown.contains(event.target)) {
+          const dropdownMenu = dropdown.querySelector(".dropdown-menu");
+          dropdownMenu.classList.add("hidden");
+        }
+      });
+
+      // Toggle dropdown profile
+      document.getElementById("profileButton").addEventListener("click", function(e) {
+        e.stopPropagation();
+        const dropdownMenu = this.parentNode.querySelector(".dropdown-menu");
+        dropdownMenu.classList.toggle("hidden");
+      });
+    </script>
+  </body>
+</html>

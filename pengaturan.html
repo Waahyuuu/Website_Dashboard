@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pengaturan - Admin SibakuGO</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+      .card-hover:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+      }
+      .sidebar {
+        transition: all 0.3s ease;
+        z-index: 50;
+      }
+      .mobile-sidebar {
+        z-index: 60;
+      }
+      .dropdown:hover .dropdown-menu {
+        display: block;
+      }
+      .close-sidebar {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        z-index: 70;
+      }
+
+      /* Animations */
+      @keyframes spin-slow {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+      @keyframes wiggle {
+        0%, 100% { transform: rotate(-3deg); }
+        50% { transform: rotate(3deg); }
+      }
+      @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+      
+      /* Profile Picture Styles */
+      .profile-picture {
+        transition: all 0.3s ease;
+        border: 3px solid #e2e8f0;
+      }
+      .profile-picture:hover {
+        transform: scale(1.05);
+        filter: brightness(0.95);
+      }
+      .profile-upload-btn {
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+      .profile-upload-btn:hover {
+        transform: scale(1.1);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+      }
+      
+      /* Responsive Table */
+      @media (max-width: 768px) {
+        .responsive-table thead {
+          display: none;
+        }
+        .responsive-table tr {
+          display: block;
+          margin-bottom: 1rem;
+          border: 1px solid #e2e8f0;
+          border-radius: 0.375rem;
+        }
+        .responsive-table td {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 0.75rem;
+          border-bottom: 1px solid #e2e8f0;
+        }
+        .responsive-table td:before {
+          content: attr(data-label);
+          font-weight: 600;
+          margin-right: 1rem;
+          color: #4a5568;
+        }
+        .responsive-table td:last-child {
+          border-bottom: none;
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-gray-100 font-sans flex flex-col min-h-screen">
+    <!-- Login Modal -->
+    <div id="loginModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center hidden z-70">
+      <div class="bg-white rounded-lg shadow-xl p-4 md:p-6 w-full max-w-md mx-4">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-xl md:text-2xl font-bold text-gray-800">Login Admin</h3>
+          <button onclick="closeLoginModal()" class="text-gray-500 hover:text-gray-700">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <form id="loginForm" class="space-y-4">
+          <div>
+            <label for="username" class="block text-sm font-medium text-gray-700">Username</label>
+            <input
+              type="text"
+              id="username"
+              name="username"
+              required
+              class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+            />
+          </div>
+          <div>
+            <label for="password" class="block text-sm font-medium text-gray-700">Password</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              required
+              class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+            />
+          </div>
+          <div>
+            <button
+              type="submit"
+              class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            >
+              Login
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="flex flex-1">
+      <!-- Sidebar -->
+      <div class="sidebar bg-blue-800 text-white w-64 space-y-6 py-7 px-2 absolute inset-y-0 left-0 transform -translate-x-full md:relative md:translate-x-0 transition duration-200 ease-in-out mobile-sidebar" id="sidebar">
+        <button id="closeSidebar" class="close-sidebar md:hidden text-gray-300 hover:text-white">
+          <i class="fas fa-times text-xl"></i>
+        </button>
+
+        <div class="text-white flex items-center space-x-2 px-4">
+          <img src="ChatGPT Image Aug 12, 2025, 11_02_00 AM.png" alt="SibakuGO" class="h-10 md:h-14 w-auto rounded-full" />
+          <span class="text-lg md:text-xl font-bold">Admin SibakuGO</span>
+        </div>
+        <nav>
+          <a href="index.html" class="block py-2.5 px-4 rounded transition duration-200 hover:bg-blue-700 group">
+            <i class="fas fa-tachometer-alt mr-2 group-hover:animate-[spin_3s_linear_infinite]"></i>Dashboard
+          </a>
+          <a href="kblgo.html" class="block py-2.5 px-4 rounded transition duration-200 hover:bg-blue-700 group">
+            <i class="fas fa-chart-pie mr-2 group-hover:animate-[wiggle_1s_ease-in-out_infinite]"></i>Data KBLGO
+          </a>
+          <a href="faq.html" class="block py-2.5 px-4 rounded transition duration-200 hover:bg-blue-700 group">
+            <i class="fas fa-comments mr-2 group-hover:animate-bounce"></i>Data FAQ
+          </a>
+          <a href="pengaturan.html" class="block py-2.5 px-4 rounded transition duration-200 bg-blue-700 group">
+            <i class="fas fa-cog mr-2 group-hover:animate-spin"></i>Pengaturan
+          </a>
+        </nav>
+      </div>
+
+      <!-- Main Content -->
+      <div class="flex-1 flex flex-col">
+        <!-- Header -->
+        <header class="bg-white shadow-sm">
+          <div class="flex justify-between items-center py-3 md:py-4 px-4 md:px-6">
+            <div class="flex items-center">
+              <button id="toggleSidebar" class="md:hidden text-gray-500 focus:outline-none">
+                <i class="fas fa-bars text-xl"></i>
+              </button>
+              <h1 class="text-lg md:text-xl font-semibold text-gray-800 ml-3 md:ml-4">Pengaturan Sistem</h1>
+            </div>
+            <div class="flex items-center space-x-3 md:space-x-4">
+              <div class="relative dropdown" id="profileDropdown">
+                <button class="flex items-center focus:outline-none" id="profileButton">
+                  <img src="https://randomuser.me/api/portraits/men/1.jpg" alt="User" class="h-7 md:h-8 w-7 md:w-8 rounded-full" id="profileImage" />
+                  <span class="ml-1 md:ml-2 text-sm md:text-base text-gray-700" id="usernameDisplay">Guest</span>
+                  <i class="fas fa-chevron-down ml-1 text-gray-500 text-xs"></i>
+                </button>
+                <div class="dropdown-menu absolute right-0 mt-2 w-40 md:w-48 bg-white rounded-md shadow-lg py-1 z-50 hidden">
+                  <a href="#" class="block px-3 md:px-4 py-2 text-xs md:text-sm text-gray-700 hover:bg-gray-100" id="loginButton">Login</a>
+                  <a href="#" class="block px-3 md:px-4 py-2 text-xs md:text-sm text-gray-700 hover:bg-gray-100 hidden" id="logoutButton">Logout</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Content -->
+        <main class="flex-1 overflow-y-auto p-4 md:p-6 bg-gray-50">
+          <div class="mb-4 md:mb-6">
+            <h2 class="text-xl md:text-2xl font-semibold text-gray-800">Pengaturan Sistem</h2>
+            <p class="text-gray-600 text-sm md:text-base">Kelola pengaturan akun dan sistem</p>
+          </div>
+
+          <!-- Grid Pengaturan -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+            <!-- Card Profil -->
+            <div class="bg-white rounded-lg shadow p-4 md:p-6">
+              <h3 class="text-lg font-semibold mb-4">Profil Saya</h3>
+              <form id="profileForm" class="space-y-4">
+                <div class="flex flex-col items-center">
+                  <div class="relative mb-4">
+                    <img src="https://randomuser.me/api/portraits/men/1.jpg" alt="Profile" 
+                         class="h-20 w-20 md:h-24 md:w-24 rounded-full object-cover profile-picture" id="profilePreview">
+                    <label for="profileUpload" class="absolute bottom-0 right-0 bg-blue-600 text-white rounded-full p-2 cursor-pointer profile-upload-btn hover:bg-blue-700">
+                      <i class="fas fa-camera text-xs md:text-sm"></i>
+                      <input type="file" id="profileUpload" accept="image/*" class="hidden">
+                    </label>
+                  </div>
+                  <div class="w-full">
+                    <label class="block text-sm font-medium text-gray-700">Nama Lengkap</label>
+                    <input type="text" id="fullName" value="Administrator" 
+                           class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700">Username</label>
+                  <input type="text" id="username" value="admin" disabled
+                         class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm bg-gray-100 focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700">Email</label>
+                  <input type="email" id="email" value="admin@sibakugo.id"
+                         class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                <div class="pt-2">
+                  <button type="submit" 
+                          class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                    Simpan Perubahan
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Card Keamanan -->
+            <div class="bg-white rounded-lg shadow p-4 md:p-6">
+              <h3 class="text-lg font-semibold mb-4">Keamanan Akun</h3>
+              <form id="securityForm" class="space-y-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700">Password Saat Ini</label>
+                  <input type="password" id="currentPassword" placeholder="Masukkan password saat ini"
+                         class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700">Password Baru</label>
+                  <input type="password" id="newPassword" placeholder="Masukkan password baru"
+                         class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700">Konfirmasi Password</label>
+                  <input type="password" id="confirmPassword" placeholder="Konfirmasi password baru"
+                         class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                <div class="pt-2">
+                  <button type="submit" 
+                          class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                    Update Password
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Card Pengaturan Sistem -->
+            <div class="bg-white rounded-lg shadow p-4 md:p-6 md:col-span-2">
+              <h3 class="text-lg font-semibold mb-4">Pengaturan Sistem</h3>
+              <form id="systemForm" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700">Nama Aplikasi</label>
+                    <input type="text" value="SibakuGO" 
+                           class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700">Logo Aplikasi</label>
+                    <div class="mt-1 flex items-center">
+                      <img src="ChatGPT Image Aug 12, 2025, 11_02_00 AM.png" alt="Logo" class="h-10 w-10 rounded-full mr-3">
+                      <input type="file" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700">Warna Tema</label>
+                  <select class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                    <option>Biru</option>
+                    <option>Hijau</option>
+                    <option>Merah</option>
+                    <option>Ungu</option>
+                  </select>
+                </div>
+                <div class="pt-2">
+                  <button type="submit" 
+                          class="w-full md:w-auto flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                    Simpan Pengaturan Sistem
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-white border-t border-gray-200 py-3 md:py-4 px-4 md:px-6">
+          <div class="flex flex-col md:flex-row justify-between items-center">
+            <div class="text-gray-600 text-xs md:text-sm mb-2 md:mb-0">
+              © 2025 SibakuGO - All Rights Reserved
+            </div>
+            <div class="flex space-x-3 md:space-x-4">
+              <a href="#" class="text-gray-500 hover:text-blue-600">
+                <i class="fab fa-facebook text-sm md:text-base"></i>
+              </a>
+              <a href="#" class="text-gray-500 hover:text-blue-400">
+                <i class="fab fa-twitter text-sm md:text-base"></i>
+              </a>
+              <a href="#" class="text-gray-500 hover:text-red-600">
+                <i class="fab fa-instagram text-sm md:text-base"></i>
+              </a>
+              <a href="#" class="text-gray-500 hover:text-blue-800">
+                <i class="fab fa-linkedin text-sm md:text-base"></i>
+              </a>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <script>
+      // State aplikasi
+      const appState = {
+        isLoggedIn: false,
+        currentUser: null,
+        profileData: {
+          name: "Administrator",
+          email: "admin@sibakugo.id",
+          username: "admin",
+          profileImage: "https://randomuser.me/api/portraits/men/1.jpg"
+        },
+        systemSettings: {
+          appName: "SibakuGO",
+          logo: "ChatGPT Image Aug 12, 2025, 11_02_00 AM.png",
+          themeColor: "Biru"
+        }
+      };
+
+      // Fungsi untuk update profil
+      function updateProfile() {
+        const fullName = document.getElementById("fullName").value;
+        const email = document.getElementById("email").value;
+        
+        // Validasi sederhana
+        if (!fullName || !email) {
+          alert("Nama lengkap dan email harus diisi!");
+          return;
+        }
+        
+        // Update state
+        appState.profileData.name = fullName;
+        appState.profileData.email = email;
+        
+        // Update UI
+        document.getElementById("usernameDisplay").textContent = fullName;
+        
+        // Simpan ke session storage
+        sessionStorage.setItem("profileData", JSON.stringify(appState.profileData));
+        
+        // Tampilkan notifikasi
+        showNotification("Profil berhasil diperbarui!", "success");
+      }
+
+      // Fungsi untuk handle upload gambar profil
+      function handleProfileUpload(e) {
+        const file = e.target.files[0];
+        if (file) {
+          // Validasi ukuran file (max 2MB)
+          if (file.size > 2 * 1024 * 1024) {
+            showNotification("Ukuran gambar terlalu besar (maks 2MB)", "error");
+            return;
+          }
+          
+          // Validasi tipe file
+          const validTypes = ["image/jpeg", "image/png", "image/gif"];
+          if (!validTypes.includes(file.type)) {
+            showNotification("Format gambar tidak didukung (gunakan JPEG, PNG, atau GIF)", "error");
+            return;
+          }
+          
+          const reader = new FileReader();
+          reader.onload = function(event) {
+            // Update preview image
+            document.getElementById("profilePreview").src = event.target.result;
+            document.getElementById("profileImage").src = event.target.result;
+            
+            // Simpan ke state
+            appState.profileData.profileImage = event.target.result;
+            sessionStorage.setItem("profileData", JSON.stringify(appState.profileData));
+            
+            // Tampilkan notifikasi
+            showNotification("Foto profil berhasil diubah", "success");
+          };
+          reader.readAsDataURL(file);
+        }
+      }
+
+      // Fungsi untuk update password
+      function updatePassword() {
+        const currentPassword = document.getElementById("currentPassword").value;
+        const newPassword = document.getElementById("newPassword").value;
+        const confirmPassword = document.getElementById("confirmPassword").value;
+        
+        // Validasi
+        if (!currentPassword || !newPassword || !confirmPassword) {
+          showNotification("Semua field password harus diisi!", "error");
+          return;
+        }
+        
+        if (newPassword !== confirmPassword) {
+          showNotification("Password baru dan konfirmasi password tidak cocok!", "error");
+          return;
+        }
+        
+        if (newPassword.length < 8) {
+          showNotification("Password harus minimal 8 karakter!", "error");
+          return;
+        }
+        
+        // Proses update password (dalam aplikasi nyata akan ada API call)
+        showNotification("Password berhasil diperbarui!", "success");
+        
+        // Reset form
+        document.getElementById("securityForm").reset();
+      }
+
+      // Fungsi untuk update pengaturan sistem
+      function updateSystemSettings() {
+        // Dalam implementasi nyata, ini akan mengambil nilai dari form
+        showNotification("Pengaturan sistem berhasil diperbarui!", "success");
+      }
+
+      // Fungsi untuk menampilkan notifikasi
+      function showNotification(message, type) {
+        const notification = document.createElement("div");
+        notification.className = `fixed top-4 right-4 px-4 py-2 rounded-md shadow-lg text-white ${
+          type === "success" ? "bg-green-500" : "bg-red-500"
+        }`;
+        notification.textContent = message;
+        document.body.appendChild(notification);
+        
+        // Hilangkan notifikasi setelah 3 detik
+        setTimeout(() => {
+          notification.classList.add("opacity-0", "transition-opacity", "duration-300");
+          setTimeout(() => notification.remove(), 300);
+        }, 3000);
+      }
+
+      // Inisialisasi saat halaman dimuat
+      document.addEventListener("DOMContentLoaded", function() {
+        // Cek session
+        const isLoggedIn = sessionStorage.getItem("isLoggedIn") === "true";
+        const username = sessionStorage.getItem("username");
+        const savedProfile = sessionStorage.getItem("profileData");
+        const savedSettings = sessionStorage.getItem("systemSettings");
+
+        if (isLoggedIn && username) {
+          // Load profile data if exists
+          if (savedProfile) {
+            appState.profileData = JSON.parse(savedProfile);
+          }
+          
+          // Load system settings if exists
+          if (savedSettings) {
+            appState.systemSettings = JSON.parse(savedSettings);
+          }
+          
+          // Update UI with profile data
+          document.getElementById("usernameDisplay").textContent = appState.profileData.name;
+          document.getElementById("fullName").value = appState.profileData.name;
+          document.getElementById("email").value = appState.profileData.email;
+          document.getElementById("profilePreview").src = appState.profileData.profileImage;
+          document.getElementById("profileImage").src = appState.profileData.profileImage;
+          
+          // Update system settings
+          document.querySelector("#systemForm input[type='text']").value = appState.systemSettings.appName;
+          document.querySelector("#systemForm select").value = appState.systemSettings.themeColor;
+          
+          // Update login state
+          document.getElementById("loginButton").classList.add("hidden");
+          document.getElementById("logoutButton").classList.remove("hidden");
+        }
+
+        // Event listeners
+        document.getElementById("profileForm").addEventListener("submit", function(e) {
+          e.preventDefault();
+          updateProfile();
+        });
+
+        document.getElementById("securityForm").addEventListener("submit", function(e) {
+          e.preventDefault();
+          updatePassword();
+        });
+
+        document.getElementById("systemForm").addEventListener("submit", function(e) {
+          e.preventDefault();
+          updateSystemSettings();
+        });
+
+        document.getElementById("profileUpload").addEventListener("change", handleProfileUpload);
+
+        // Toggle sidebar for mobile
+        document.getElementById("toggleSidebar").addEventListener("click", function() {
+          const sidebar = document.getElementById("sidebar");
+          sidebar.classList.toggle("-translate-x-full");
+        });
+
+        // Close sidebar for mobile
+        document.getElementById("closeSidebar").addEventListener("click", function() {
+          const sidebar = document.getElementById("sidebar");
+          sidebar.classList.add("-translate-x-full");
+        });
+
+        // Login modal functions
+        function showLoginModal() {
+          document.getElementById("loginModal").classList.remove("hidden");
+        }
+
+        function closeLoginModal() {
+          document.getElementById("loginModal").classList.add("hidden");
+        }
+
+        // Handle login form
+        document.getElementById("loginForm").addEventListener("submit", function(e) {
+          e.preventDefault();
+          const username = document.getElementById("username").value;
+          const password = document.getElementById("password").value;
+
+          if (username && password) {
+            // Simpan session
+            sessionStorage.setItem("isLoggedIn", "true");
+            sessionStorage.setItem("username", username);
+            
+            // Update UI
+            document.getElementById("loginButton").classList.add("hidden");
+            document.getElementById("logoutButton").classList.remove("hidden");
+            
+            // Reload untuk update data
+            window.location.reload();
+          } else {
+            showNotification("Username dan password harus diisi!", "error");
+          }
+        });
+
+        // Handle logout
+        document.getElementById("logoutButton").addEventListener("click", function(e) {
+          e.preventDefault();
+          sessionStorage.removeItem("isLoggedIn");
+          sessionStorage.removeItem("username");
+          sessionStorage.removeItem("profileData");
+          window.location.reload();
+        });
+
+        // Close dropdown ketika klik di luar
+        document.addEventListener("click", function(event) {
+          const dropdown = document.getElementById("profileDropdown");
+          if (!dropdown.contains(event.target)) {
+            const dropdownMenu = dropdown.querySelector(".dropdown-menu");
+            dropdownMenu.classList.add("hidden");
+          }
+        });
+
+        // Toggle dropdown profile
+        document.getElementById("profileButton").addEventListener("click", function(e) {
+          e.stopPropagation();
+          const dropdownMenu = this.parentNode.querySelector(".dropdown-menu");
+          dropdownMenu.classList.toggle("hidden");
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Data FAQ - Admin SibakuGO</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome untuk ikon -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      /* CSS yang sama */
+      .card-hover:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+      }
+      .sidebar {
+        transition: all 0.3s ease;
+        z-index: 50;
+      }
+      .mobile-sidebar {
+        z-index: 60;
+      }
+      .dropdown:hover .dropdown-menu {
+        display: block;
+      }
+      .close-sidebar {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        z-index: 70;
+      }
+      @keyframes spin-slow {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .animate-spin-slow {
+        animation: spin-slow 3s linear infinite;
+      }
+
+      @keyframes wiggle {
+        0%,
+        100% {
+          transform: rotate(-3deg);
+        }
+        50% {
+          transform: rotate(3deg);
+        }
+      }
+      .animate-wiggle {
+        animation: wiggle 0.5s ease-in-out infinite;
+      }
+
+      @keyframes spin {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes wiggle {
+        0%,
+        100% {
+          transform: rotate(-5deg);
+        }
+        50% {
+          transform: rotate(5deg);
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-gray-100 font-sans flex flex-col min-h-screen">
+    <!-- Login Modal (sama) -->
+    <div
+      id="loginModal"
+      class="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center hidden z-70"
+    >
+      <!-- Isi modal login sama -->
+    </div>
+
+    <div class="flex flex-1">
+      <!-- Sidebar -->
+      <div
+        class="sidebar bg-blue-800 text-white w-64 space-y-6 py-7 px-2 absolute inset-y-0 left-0 transform -translate-x-full md:relative md:translate-x-0 transition duration-200 ease-in-out mobile-sidebar"
+        id="sidebar"
+      >
+        <!-- Tombol X untuk menutup sidebar di mobile -->
+        <button
+          id="closeSidebar"
+          class="close-sidebar md:hidden text-gray-300 hover:text-white"
+        >
+          <i class="fas fa-times text-xl"></i>
+        </button>
+
+        <div class="text-white flex items-center space-x-2 px-4">
+          <img
+            src="ChatGPT Image Aug 12, 2025, 11_02_00 AM.png"
+            alt="SibakuGO"
+            class="h-14 w-auto rounded-full"
+          />
+          <span class="text-xl font-bold">Admin SibakuGO</span>
+        </div>
+        <nav>
+          <!-- Dashboard - Ikon berputar halus -->
+          <a
+            href="index.html"
+            class="block py-2.5 px-4 rounded transition duration-200 hover:bg-blue-700 group"
+          >
+            <i
+              class="fas fa-tachometer-alt mr-2 group-hover:animate-[spin_3s_linear_infinite]"
+            ></i
+            >Dashboard
+          </a>
+
+          <!-- Data KBLGO - Ikon bergoyang -->
+          <a
+            href="kblgo.html"
+            class="block py-2.5 px-4 rounded transition duration-200 hover:bg-blue-700 group"
+          >
+            <i
+              class="fas fa-chart-pie mr-2 group-hover:animate-[wiggle_1s_ease-in-out_infinite]"
+            ></i
+            >Data KBLGO
+          </a>
+
+          <!-- Data FAQ - Ikon melambung -->
+          <a
+            href="faq.html"
+            class="block py-2.5 px-4 rounded transition duration-200 bg-blue-700 group"
+          >
+            <i class="fas fa-comments mr-2 group-hover:animate-bounce"></i>Data
+            FAQ
+          </a>
+
+          <!-- Pengaturan - Ikon berputar seperti gear -->
+          <a
+            href="pengaturan.html"
+            class="block py-2.5 px-4 rounded transition duration-200 hover:bg-blue-700 group"
+          >
+            <i class="fas fa-cog mr-2 group-hover:animate-spin"></i>Pengaturan
+          </a>
+        </nav>
+      </div>
+
+      <!-- Main Content -->
+      <div class="flex-1 flex flex-col">
+        <!-- Header -->
+        <header class="bg-white shadow-sm">
+          <div class="flex justify-between items-center py-4 px-6">
+            <div class="flex items-center">
+              <button
+                id="toggleSidebar"
+                class="md:hidden text-gray-500 focus:outline-none"
+              >
+                <i class="fas fa-bars text-xl"></i>
+              </button>
+              <h1 class="text-xl font-semibold text-gray-800 ml-4">Data FAQ</h1>
+            </div>
+          </div>
+        </header>
+
+        <!-- Content (Bagian yang diubah untuk FAQ) -->
+        <main class="flex-1 overflow-y-auto p-6 bg-gray-50">
+          <div class="mb-6">
+            <h2 class="text-2xl font-semibold text-gray-800">
+              Frequently Asked Questions
+            </h2>
+            <p class="text-gray-600">Manajemen pertanyaan dan jawaban umum</p>
+          </div>
+
+          <!-- Konten FAQ -->
+          <div class="bg-white rounded-lg shadow p-6 mb-6">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="text-lg font-semibold text-gray-800">Daftar FAQ</h3>
+              <button
+                class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded"
+              >
+                <i class="fas fa-plus mr-2"></i>Tambah FAQ
+              </button>
+            </div>
+
+            <!-- Daftar FAQ -->
+            <div class="space-y-4">
+              <!-- Item FAQ 1 -->
+              <div
+                class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition"
+              >
+                <div class="flex justify-between items-start">
+                  <div>
+                    <h4 class="font-medium text-lg">Apa itu KBLGO?</h4>
+                    <p class="text-gray-600 mt-1">
+                      KBLGO adalah singkatan dari Klasifikasi Baku Lapangan
+                      Usaha Gorontalo yang digunakan untuk...
+                    </p>
+                  </div>
+                  <div class="flex space-x-2">
+                    <button class="text-blue-600 hover:text-blue-800">
+                      <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="text-red-600 hover:text-red-800">
+                      <i class="fas fa-trash"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Item FAQ 2 -->
+              <div
+                class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition"
+              >
+                <div class="flex justify-between items-start">
+                  <div>
+                    <h4 class="font-medium text-lg">
+                      Bagaimana cara mendaftarkan usaha?
+                    </h4>
+                    <p class="text-gray-600 mt-1">
+                      Pendaftaran usaha dapat dilakukan melalui aplikasi
+                      SibakuGO dengan menyertakan dokumen...
+                    </p>
+                  </div>
+                  <div class="flex space-x-2">
+                    <button class="text-blue-600 hover:text-blue-800">
+                      <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="text-red-600 hover:text-red-800">
+                      <i class="fas fa-trash"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Item FAQ 3 -->
+              <div
+                class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition"
+              >
+                <div class="flex justify-between items-start">
+                  <div>
+                    <h4 class="font-medium text-lg">
+                      Apa persyaratan untuk mengajukan perizinan?
+                    </h4>
+                    <p class="text-gray-600 mt-1">
+                      Persyaratan perizinan meliputi: fotokopi KTP, NPWP, surat
+                      keterangan domisili usaha...
+                    </p>
+                  </div>
+                  <div class="flex space-x-2">
+                    <button class="text-blue-600 hover:text-blue-800">
+                      <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="text-red-600 hover:text-red-800">
+                      <i class="fas fa-trash"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Form Tambah/Edit FAQ (bisa disembunyikan dan ditampilkan via JS) -->
+          <div class="bg-white rounded-lg shadow p-6 mb-6 hidden" id="faqForm">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">
+              Tambah FAQ Baru
+            </h3>
+            <form class="space-y-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-700"
+                  >Pertanyaan</label
+                >
+                <input
+                  type="text"
+                  class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"
+                />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700"
+                  >Jawaban</label
+                >
+                <textarea
+                  rows="4"
+                  class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm"
+                ></textarea>
+              </div>
+              <div class="flex justify-end space-x-3">
+                <button
+                  type="button"
+                  class="px-4 py-2 border border-gray-300 rounded-md text-gray-700"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  class="px-4 py-2 bg-blue-600 text-white rounded-md"
+                >
+                  Simpan
+                </button>
+              </div>
+            </form>
+          </div>
+        </main>
+
+        <!-- Footer (sama dengan index.html) -->
+        <footer class="bg-white border-t border-gray-200 py-4 px-6">
+          <div class="flex flex-col md:flex-row justify-between items-center">
+            <div class="text-gray-600 text-sm mb-2 md:mb-0">
+              © 2025 SibakuGO - All Rights Reserved
+            </div>
+            <div class="flex space-x-4">
+              <a href="#" class="text-gray-500 hover:text-blue-600">
+                <i class="fab fa-facebook"></i>
+              </a>
+              <a href="#" class="text-gray-500 hover:text-blue-400">
+                <i class="fab fa-twitter"></i>
+              </a>
+              <a href="#" class="text-gray-500 hover:text-red-600">
+                <i class="fab fa-instagram"></i>
+              </a>
+              <a href="#" class="text-gray-500 hover:text-blue-800">
+                <i class="fab fa-linkedin"></i>
+              </a>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Script (sama dengan penyesuaian kecil) -->
+    <script>
+      // State aplikasi
+      const appState = {
+        isLoggedIn: false,
+        currentUser: null,
+      };
+
+      // Fungsi untuk toggle sidebar di mobile
+      document
+        .getElementById("toggleSidebar")
+        .addEventListener("click", function () {
+          const sidebar = document.getElementById("sidebar");
+          sidebar.classList.toggle("-translate-x-full");
+        });
+
+      // Fungsi untuk menutup sidebar di mobile
+      document
+        .getElementById("closeSidebar")
+        .addEventListener("click", function () {
+          const sidebar = document.getElementById("sidebar");
+          sidebar.classList.add("-translate-x-full");
+        });
+
+      // Fungsi untuk menampilkan modal login
+      function showLoginModal() {
+        document.getElementById("loginModal").classList.remove("hidden");
+      }
+
+      // Fungsi untuk menutup modal login
+      function closeLoginModal() {
+        document.getElementById("loginModal").classList.add("hidden");
+      }
+
+      // Fungsi untuk login
+      function login(username) {
+        appState.isLoggedIn = true;
+        appState.currentUser = username;
+
+        // Update UI
+        document.getElementById("usernameDisplay").textContent = username;
+        document.getElementById("loginButton").classList.add("hidden");
+        document.getElementById("logoutButton").classList.remove("hidden");
+        document.getElementById("settingsButton").classList.remove("hidden");
+
+        closeLoginModal();
+
+        // Simpan session
+        sessionStorage.setItem("isLoggedIn", "true");
+        sessionStorage.setItem("username", username);
+      }
+
+      // Fungsi untuk logout
+      function logout() {
+        appState.isLoggedIn = false;
+        appState.currentUser = null;
+
+        // Update UI
+        document.getElementById("usernameDisplay").textContent = "Guest";
+        document.getElementById("loginButton").classList.remove("hidden");
+        document.getElementById("logoutButton").classList.add("hidden");
+        document.getElementById("settingsButton").classList.add("hidden");
+
+        // Hapus session
+        sessionStorage.removeItem("isLoggedIn");
+        sessionStorage.removeItem("username");
+      }
+
+      // Handle form login
+      document
+        .getElementById("loginForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+          const username = document.getElementById("username").value;
+          const password = document.getElementById("password").value;
+
+          if (username && password) {
+            login(username);
+          } else {
+            alert("Username dan password harus diisi!");
+          }
+        });
+
+      // Handle tombol login di dropdown
+      document
+        .getElementById("loginButton")
+        .addEventListener("click", function (e) {
+          e.preventDefault();
+          showLoginModal();
+        });
+
+      // Handle tombol logout di dropdown
+      document
+        .getElementById("logoutButton")
+        .addEventListener("click", function (e) {
+          e.preventDefault();
+          logout();
+        });
+
+      // Inisialisasi saat halaman dimuat
+      document.addEventListener("DOMContentLoaded", function () {
+        // Cek session
+        const isLoggedIn = sessionStorage.getItem("isLoggedIn") === "true";
+        const username = sessionStorage.getItem("username");
+
+        if (isLoggedIn && username) {
+          login(username);
+        }
+
+        // Tambahkan event listener untuk tombol tambah FAQ
+        const addFaqButton = document.querySelector(".bg-blue-600");
+        const faqForm = document.getElementById("faqForm");
+
+        if (addFaqButton && faqForm) {
+          addFaqButton.addEventListener("click", function (e) {
+            e.preventDefault();
+            faqForm.classList.toggle("hidden");
+          });
+        }
+      });
+
+      // Close dropdown ketika klik di luar
+      document.addEventListener("click", function (event) {
+        const dropdown = document.getElementById("profileDropdown");
+        if (!dropdown.contains(event.target)) {
+          const dropdownMenu = dropdown.querySelector(".dropdown-menu");
+          dropdownMenu.classList.add("hidden");
+        }
+      });
+
+      // Toggle dropdown profile
+      document
+        .getElementById("profileButton")
+        .addEventListener("click", function (e) {
+          e.stopPropagation();
+          const dropdownMenu = this.parentNode.querySelector(".dropdown-menu");
+          dropdownMenu.classList.toggle("hidden");
+        });
+    </script>
+  </body>
+</html>
